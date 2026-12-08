@@ -204,32 +204,31 @@ class VoiceAndSystemController(
     private var savedNotificationMuted = false
     private var savedSystemMuted = false
 
+    private fun silenceRecognizerBeeps() {
         runCatching {
             val am = audioManager ?: return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 savedNotificationMuted = am.isStreamMute(AudioManager.STREAM_NOTIFICATION)
                 savedSystemMuted = am.isStreamMute(AudioManager.STREAM_SYSTEM)
-                if (!savedNotificationMuted) {
-                }
-                if (!savedSystemMuted) {
-                }
             }
         }
     }
 
+    private fun restoreRecognizerBeeps() {
         mainHandler.postDelayed({
             runCatching {
                 val am = audioManager ?: return@runCatching
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     if (!savedNotificationMuted) {
+                        am.isStreamMute(AudioManager.STREAM_NOTIFICATION)
                     }
                     if (!savedSystemMuted) {
+                        am.isStreamMute(AudioManager.STREAM_SYSTEM)
                     }
                 }
             }
         }, 350L)
     }
-
     fun startListeningSilent(languageTag: String) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             mainHandler.post { startListeningSilent(languageTag) }
